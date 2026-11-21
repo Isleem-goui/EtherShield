@@ -21,9 +21,7 @@ contract SecureReentrancyAttacker {
 
     receive() external payable {
         if (address(vault).balance >= 1 ether) {
-            (bool success, ) = address(vault).call(
-                abi.encodeWithSignature("withdraw()")
-            );
+            (bool success,) = address(vault).call(abi.encodeWithSignature("withdraw()"));
             require(!success, "Reentrancy succeeded");
         }
     }

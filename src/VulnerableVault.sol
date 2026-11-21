@@ -12,7 +12,7 @@ contract VulnerableVault {
 
         require(amount > 0, "No balance");
 
-        (bool success, ) = payable(msg.sender).call{value: amount}("");
+        (bool success,) = payable(msg.sender).call{value: amount}("");
 
         require(success, "Transfer failed");
 

@@ -22,14 +22,9 @@ contract VulnerableSignatureReplayTest is Test {
     function testSignatureReplay() public {
         uint256 amount = 1 ether;
 
-        bytes32 digest = keccak256(
-            abi.encodePacked(recipient, amount)
-        );
+        bytes32 digest = keccak256(abi.encodePacked(recipient, amount));
 
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(
-            signerPrivateKey,
-            digest
-        );
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPrivateKey, digest);
 
         target.withdrawWithSignature(recipient, amount, v, r, s);
 

@@ -1,66 +1,55 @@
-## Foundry
+# ETHERSHIELD
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+## Ethereum Smart Contract Security & Exploitation Lab
 
-Foundry consists of:
+**Project:** Blockchain & Cybersecurity
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+### Team Members
+- Dekhil Iheb
+- Goui Islem
+- Hafedh Salem
 
-## Documentation
+## 1. Project Description
 
-https://book.getfoundry.sh/
+EtherShield is an educational cybersecurity project focused on Ethereum smart contract security. It aims to develop, test, audit and correct vulnerable Solidity smart contracts in a local Ethereum environment.
 
-## Usage
+## 2. Project Objectives
 
-### Build
+- Understand Ethereum and EVM fundamentals.
+- Develop vulnerable smart contracts.
+- Identify and demonstrate security vulnerabilities.
+- Perform security audits using Slither.
+- Correct vulnerabilities and improve contract security.
+- Create automated security tests.
 
-```shell
-$ forge build
-```
+## 3. Technologies Used
 
-### Test
+- Solidity
+- Foundry
+- Anvil
+- Forge
+- Slither
+- OpenZeppelin
+- Git and GitHub
 
-```shell
-$ forge test
-```
+## 4. Vulnerabilities Studied
 
-### Format
+- Reentrancy
+- Access Control
+- tx.origin
+- Signature Replay
+- Front-running / MEV
+- Denial of Service
 
-```shell
-$ forge fmt
-```
+## 5. Project Modules
 
-### Gas Snapshots
+- M1: Ethereum and Smart Contract Fundamentals
+- M2: Vulnerable Smart Contracts
+- M3: Exploitation Tests
+- M4: Security Audit
+- M5: Vulnerability Remediation
+- M6: Final Report and Demonstration
 
-```shell
-$ forge snapshot
-```
+## 6. Environment
 
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+All experiments are performed on a local Ethereum network using test accounts and fictional funds.

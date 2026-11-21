@@ -21,9 +21,7 @@ contract SecureTxOriginTest is Test {
     }
 
     function testAttackBlocked() public {
-        vm.expectRevert(
-            abi.encodeWithSignature("Error(string)", "Not owner")
-        );
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "Not owner"));
 
         vm.prank(owner, owner);
         attacker.trickOwner();

@@ -15,7 +15,7 @@ contract SecureTxOrigin {
 
         uint256 amount = address(this).balance;
 
-        (bool success, ) = recipient.call{value: amount}("");
+        (bool success,) = recipient.call{value: amount}("");
 
         require(success, "Transfer failed");
     }

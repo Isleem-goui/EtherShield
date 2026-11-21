@@ -14,7 +14,7 @@ contract SecureVault {
 
         balances[msg.sender] = 0;
 
-        (bool success, ) = payable(msg.sender).call{value: amount}("");
+        (bool success,) = payable(msg.sender).call{value: amount}("");
 
         require(success, "Transfer failed");
     }
