@@ -3,8 +3,8 @@ pragma solidity ^0.8.13;
 import "./SecureVault.sol";
 
 contract SecureReentrancyAttacker {
-    SecureVault public vault;
-    address public owner;
+    SecureVault public immutable vault;
+    address public immutable owner;
 
     constructor(SecureVault _vault) {
         vault = _vault;

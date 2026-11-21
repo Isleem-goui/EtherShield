@@ -3,7 +3,7 @@ pragma solidity ^0.8.13;
 import "./SecureTxOrigin.sol";
 
 contract SecureTxOriginAttacker {
-    SecureTxOrigin public target;
+    SecureTxOrigin public immutable target;
 
     constructor(SecureTxOrigin _target) {
         target = _target;

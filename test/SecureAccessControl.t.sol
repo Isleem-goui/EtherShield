@@ -53,4 +53,12 @@ contract SecureAccessControlTest is Test {
 
         assertEq(target.treasury(), newTreasury);
     }
+
+    function testZeroTreasuryRejected() public {
+        vm.expectRevert(bytes("Invalid treasury"));
+        vm.prank(treasuryManager);
+        target.setTreasury(address(0));
+
+        assertEq(target.treasury(), address(0));
+    }
 }

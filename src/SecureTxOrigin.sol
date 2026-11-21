@@ -1,7 +1,7 @@
 pragma solidity ^0.8.13;
 
 contract SecureTxOrigin {
-    address public owner;
+    address public immutable owner;
 
     constructor() {
         owner = msg.sender;
