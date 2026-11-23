@@ -24,7 +24,6 @@ contract SecureSignatureReplayTest is Test {
         uint256 amount = 1 ether;
         uint256 deadline = block.timestamp + 1 hours;
         uint256 nonce = target.nonces(signer);
-
         bytes32 structHash = keccak256(
             abi.encode(
                 keccak256("Withdraw(address recipient,uint256 amount,uint256 nonce,uint256 deadline)"),

@@ -36,17 +36,18 @@ contract SecureAuctionTest is Test {
 
         vm.warp(auction.commitDeadline());
 
+        assertEq(auction.highestBid(), 0);
+
         vm.expectRevert(bytes("Invalid commitment"));
         vm.prank(attacker);
         auction.revealBid(victimBid, victimSecret);
 
+        assertEq(auction.highestBid(), 0);
+
         vm.prank(victim);
         auction.revealBid(victimBid, victimSecret);
 
-        vm.prank(attacker);
-        auction.revealBid(attackerBid, attackerSecret);
-
-        assertEq(auction.highestBidder(), attacker);
-        assertEq(auction.highestBid(), attackerBid);
+        assertEq(auction.highestBidder(), victim);
+        assertEq(auction.highestBid(), victimBid);
     }
 }

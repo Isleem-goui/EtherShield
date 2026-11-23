@@ -1,5 +1,7 @@
 pragma solidity ^0.8.13;
 
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+
 contract SecureSignatureReplay {
     address public immutable signer;
     mapping(address => uint256) public nonces;
@@ -58,7 +60,7 @@ contract SecureSignatureReplay {
             )
         );
 
-        address recovered = ecrecover(digest, v, r, s);
+        address recovered = ECDSA.recover(digest, v, r, s);
 
         require(recovered == signer, "Invalid signature");
         require(address(this).balance >= amount, "Insufficient balance");
