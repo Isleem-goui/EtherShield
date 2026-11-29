@@ -138,10 +138,9 @@ Utiliser un mécanisme Pull Payment et enregistrer les remboursements dans pendi
 
 Validation :
 testDenialOfService() démontre le blocage par refus de remboursement.
-testDenialOfServicePrevented() vérifie la solution avec Pull Payment.
-
-Limite :
-Un test spécifique de réentrance sur cette enchère reste à ajouter pour démontrer séparément ce scénario.
+testReentrancyAttack() démontre qu'un enchérisseur malveillant peut soumettre une nouvelle enchère pendant le remboursement externe et modifier l'état de l'enchère avant la fin de l'appel initial.
+testDenialOfServicePrevented() vérifie que Pull Payment permet de continuer à enchérir même si un remboursement ne peut pas être reçu.
+testReentrancyPrevented() vérifie que SecureRefundAuction efface le remboursement avant l'appel externe et bloque le retrait réentrant.
 
 ### 4.5 Locked Ether - VulnerableAuction
 
@@ -405,7 +404,6 @@ Le script DeployEtherShield.s.sol a été exécuté sur Anvil.
 ## 7. Limites résiduelles
 
 - Le scénario Front-running est une simulation pédagogique de l'effet de l'ordre des transactions et ne constitue pas une simulation complète d'un mempool public.
-- Le scénario Reentrancy de VulnerableRefundAuction nécessite un test dédié pour confirmer séparément l'exploitation par réentrance.
 - Les contrats Vulnerable sont volontairement exposés à certaines failles.
 - Les résultats Slither nécessitent une interprétation manuelle.
 - Le déploiement est réalisé sur un réseau local Anvil et non sur un réseau public.
