@@ -29,7 +29,7 @@ Nombre total de résultats : 38.
 | Low | 7 |
 | Informational | 18 |
 | Optimization | 5 |
-| Total | 38 |
+| **Total** | **38** |
 
 Les résultats automatiques ne représentent pas nécessairement 38 vulnérabilités exploitables. Une analyse manuelle est nécessaire pour confirmer leur impact.
 
@@ -47,15 +47,19 @@ Les résultats automatiques ne représentent pas nécessairement 38 vulnérabili
 - Confidence : Medium
 
 Description :
+
 Slither signale un transfert d'ETH vers une adresse fournie en paramètre.
 
 Analyse :
+
 Le transfert est autorisé par une signature qui couvre le destinataire, le montant, le nonce et la date d'expiration. Le domaine EIP-712 inclut également le Chain ID et l'adresse du contrat.
 
 Évaluation :
+
 Finding à examiner manuellement. Il s'agit d'un candidat faux positif dans le contexte du mécanisme de signature, et non d'une vulnérabilité confirmée.
 
 Validation :
+
 Les tests vérifient le rejet des signatures expirées, des signatures rejouées et des destinataires nuls.
 
 ### 4.2 Arbitrary Send ETH / tx.origin
@@ -70,21 +74,27 @@ Les tests vérifient le rejet des signatures expirées, des signatures rejouées
 - Confidence : Medium
 
 Description :
+
 Le contrat transfère l'ETH vers une adresse fournie par l'appelant.
 
 Cause :
+
 La vérification d'autorisation utilise tx.origin.
 
 Impact :
+
 Un contrat intermédiaire malveillant peut exploiter cette authentification fragile pour transférer les fonds.
 
 Correction :
+
 Utiliser msg.sender pour vérifier directement l'appelant autorisé.
 
 Validation :
+
 Le test testTxOriginAttack() démontre l'exploitation sur le contrat vulnérable. Le test testAttackBlocked() vérifie le rejet sur le contrat sécurisé.
 
 Remarque :
+
 Ce résultat et le finding tx-origin concernent la même fonction et la même cause racine. Ils ne doivent pas être présentés comme deux vulnérabilités indépendantes.
 
 ### 4.3 Reentrancy - VulnerableVault
@@ -99,19 +109,24 @@ Ce résultat et le finding tx-origin concernent la même fonction et la même ca
 - Confidence : Medium
 
 Description :
+
 Le contrat effectue un transfert externe avant de mettre à zéro le solde de l'utilisateur.
 
 Cause :
+
 L'état est modifié après l'appel externe.
 
 Impact :
+
 Un attaquant peut rappeler la fonction withdraw() avant la mise à jour du solde.
 
 Correction :
+
 Appliquer Checks-Effects-Interactions.
 
 Validation :
-testReentrancyAttack() démontre le retrait répété. testReentrancyBlocked() vérifie la protection dans SecureVault.
+
+testReentrancyAttack() démontre le retrait répété. Les tests de SecureReentrancy vérifient la protection dans le contrat sécurisé, notamment testReentrancyBlocked() et testDoubleWithdrawalRejected().
 
 ### 4.4 Reentrancy - VulnerableRefundAuction
 
@@ -125,23 +140,31 @@ testReentrancyAttack() démontre le retrait répété. testReentrancyBlocked() v
 - Confidence : Medium
 
 Description :
+
 Le remboursement du précédent meilleur enchérisseur est effectué avant la mise à jour de highestBidder et highestBid.
 
 Cause :
+
 L'appel externe intervient avant la mise à jour de l'état.
 
 Impact :
-Un destinataire malveillant peut provoquer une réentrance pendant le remboursement.
+
+Un destinataire malveillant peut provoquer une réentrance pendant le remboursement et modifier le déroulement de la mise à jour des données du contrat.
 
 Correction :
+
 Utiliser un mécanisme Pull Payment et enregistrer les remboursements dans pendingReturns.
 
 Validation :
-testDenialOfService() démontre le blocage par refus de remboursement.
-testDenialOfServicePrevented() vérifie la solution avec Pull Payment.
+
+- testDenialOfService() démontre le blocage par refus de remboursement.
+- testDenialOfServicePrevented() vérifie la solution avec Pull Payment.
+- testReentrancyAttack() démontre la réentrance sur le contrat vulnérable.
+- testReentrancyPrevented() vérifie la protection dans le contrat sécurisé.
 
 Limite :
-Un test spécifique de réentrance sur cette enchère reste à ajouter pour démontrer séparément ce scénario.
+
+Le scénario est reproduit dans un environnement local de test. Il démontre une incohérence dans la comptabilisation du solde du contrat vulnérable.
 
 ### 4.5 Locked Ether - VulnerableAuction
 
@@ -154,12 +177,15 @@ Un test spécifique de réentrance sur cette enchère reste à ajouter pour dém
 - Confidence : High
 
 Description :
+
 Le contrat accepte des ETH mais ne contient aucune fonction de remboursement ou de retrait.
 
 Impact :
+
 Les fonds envoyés peuvent rester bloqués dans le contrat.
 
 Évaluation :
+
 Limitation fonctionnelle à documenter dans le modèle d'enchère pédagogique.
 
 ### 4.6 Locked Ether - Attack Contracts
@@ -181,9 +207,11 @@ Limitation fonctionnelle à documenter dans le modèle d'enchère pédagogique.
 - Impact Slither : Medium
 
 Description :
+
 Les contrats acceptent de l'ETH mais ne disposent pas de fonction de retrait.
 
 Évaluation :
+
 Ces contrats sont des auxiliaires de démonstration d'attaque. Ce comportement doit être documenté comme une limitation de ces contrats de laboratoire.
 
 ### 4.7 tx.origin
@@ -198,15 +226,19 @@ Ces contrats sont des auxiliaires de démonstration d'attaque. Ce comportement d
 - Confidence : Medium
 
 Description :
+
 L'autorisation repose sur tx.origin au lieu de msg.sender.
 
 Impact :
+
 Un attaquant peut utiliser un contrat intermédiaire pour tromper le propriétaire.
 
 Correction :
+
 Remplacer tx.origin par msg.sender.
 
 Validation :
+
 testTxOriginAttack() et testAttackBlocked().
 
 ### 4.8 Missing Zero Check
@@ -240,16 +272,21 @@ testTxOriginAttack() et testAttackBlocked().
 - Impact : Low
 
 Description :
+
 Certaines adresses ne sont pas vérifiées contre address(0).
 
 Cause :
+
 Absence de validation des paramètres d'adresse.
 
 Correction :
+
 Ajouter des vérifications de l'adresse nulle dans les contrats sécurisés.
 
 Validation :
+
 SecureAccessControl rejette une trésorerie nulle.
+
 SecureSignatureReplay rejette un signer et un destinataire nuls.
 
 ### 4.9 Block Timestamp
@@ -276,12 +313,15 @@ SecureSignatureReplay rejette un signer et un destinataire nuls.
 - Impact : Low
 
 Description :
+
 Les fonctions utilisent block.timestamp pour vérifier les échéances.
 
 Impact :
+
 Le timestamp d'un bloc peut subir une influence limitée du producteur de bloc.
 
 Évaluation :
+
 Utilisation adaptée aux fenêtres temporelles pédagogiques, mais les décisions critiques ne doivent pas dépendre d'une précision temporelle absolue.
 
 ### 4.10 Assembly dans OpenZeppelin
@@ -293,12 +333,15 @@ Utilisation adaptée aux fenêtres temporelles pédagogiques, mais les décision
 - Impact : Informational
 
 Description :
+
 Slither détecte l'utilisation d'assembly dans les fonctions internes de la bibliothèque ECDSA.
 
 Évaluation :
+
 Ces résultats concernent une dépendance externe et ne démontrent pas une vulnérabilité dans le code métier EtherShield.
 
 Correction :
+
 Aucune modification directe de la bibliothèque n'est justifiée par ces résultats seuls.
 
 ### 4.11 Pragma Solidity
@@ -308,9 +351,11 @@ Aucune modification directe de la bibliothèque n'est justifiée par ces résult
 - Impact : Informational
 
 Description :
+
 Plusieurs contraintes de versions Solidity sont utilisées dans le projet et ses dépendances.
 
 Évaluation :
+
 Cette différence de pragma n'est pas, à elle seule, une vulnérabilité exploitable.
 
 ### 4.12 Solc Version
@@ -324,12 +369,15 @@ Cette différence de pragma n'est pas, à elle seule, une vulnérabilité exploi
 - Impact : Informational
 
 Description :
+
 Slither signale des contraintes de versions qui couvrent certaines versions historiques du compilateur associées à des bugs connus.
 
 Évaluation :
+
 La compilation observée du projet utilise Solidity 0.8.37. Les résultats du détecteur ne prouvent pas que le binaire actuel a été compilé avec une version vulnérable.
 
 Recommandation :
+
 Conserver la version de compilateur utilisée et documenter les versions des dépendances.
 
 ### 4.13 Low-Level Calls
@@ -351,12 +399,15 @@ Conserver la version de compilateur utilisée et documenter les versions des dé
 Impact : Informational.
 
 Description :
+
 Slither détecte des appels externes de bas niveau.
 
 Évaluation :
+
 Un appel de bas niveau n'est pas automatiquement une vulnérabilité. Il faut vérifier le contrôle du résultat, l'ordre des mises à jour d'état et le contexte de l'appel.
 
 Correction :
+
 Vérifier le booléen de succès et appliquer les règles de sécurité adaptées à chaque fonction.
 
 ### 4.14 Immutable States
@@ -374,17 +425,19 @@ Vérifier le booléen de succès et appliquer les règles de sécurité adaptée
 Impact : Optimization.
 
 Description :
+
 Certaines variables assignées au constructeur pourraient être déclarées immutable.
 
 Évaluation :
+
 Il s'agit d'une optimisation de stockage et de gas, pas d'une vulnérabilité de sécurité confirmée.
 
 ## 5. Résultats des tests
 
-Les résultats Forge communiqués pour le projet sont :
+Les résultats Forge obtenus après les dernières modifications sont :
 
 - 14 test suites exécutées.
-- 27 tests réussis.
+- 29 tests réussis.
 - 0 test échoué.
 - 0 test ignoré.
 - Fuzz testing : 256 runs dans les tests concernés.
@@ -405,16 +458,18 @@ Le script DeployEtherShield.s.sol a été exécuté sur Anvil.
 ## 7. Limites résiduelles
 
 - Le scénario Front-running est une simulation pédagogique de l'effet de l'ordre des transactions et ne constitue pas une simulation complète d'un mempool public.
-- Le scénario Reentrancy de VulnerableRefundAuction nécessite un test dédié pour confirmer séparément l'exploitation par réentrance.
 - Les contrats Vulnerable sont volontairement exposés à certaines failles.
 - Les résultats Slither nécessitent une interprétation manuelle.
 - Le déploiement est réalisé sur un réseau local Anvil et non sur un réseau public.
+- Le scénario Reentrancy de VulnerableRefundAuction est reproduit par un test dédié qui met en évidence une incohérence dans la comptabilisation du solde du contrat.
 
 ## 8. Conclusion
 
 Le laboratoire EtherShield contient des contrats vulnérables et corrigés pour les six catégories prévues dans le cahier des charges.
 
-Les tests Forge communiqués montrent 27 tests réussis sans échec. Le déploiement local a également été réalisé avec succès et le bytecode de 16 contrats a été vérifié.
+Les tests Forge obtenus après les dernières modifications montrent 29 tests réussis sans échec. Les tests incluent des scénarios d'exploitation, des vérifications des protections, du fuzz testing et de l'invariant testing.
+
+Le déploiement local a également été réalisé avec succès et le bytecode de 16 contrats a été vérifié.
 
 L'analyse Slither a identifié 38 résultats. Ceux-ci ont été classés selon leur impact, leur confiance et leur contexte. Les résultats concernant les contrats vulnérables, les dépendances externes et les optimisations sont distingués.
 
