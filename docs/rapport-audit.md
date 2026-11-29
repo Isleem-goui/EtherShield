@@ -149,7 +149,7 @@ L'appel externe intervient avant la mise à jour de l'état.
 
 Impact :
 
-Un destinataire malveillant peut provoquer une réentrance pendant le remboursement et modifier le déroulement de la mise à jour des données du contrat.
+Un destinataire malveillant peut provoquer une réentrance pendant le remboursement. Il peut soumettre une nouvelle enchère avant la fin de l'appel initial et modifier l'état de l'enchère.
 
 Correction :
 
@@ -158,13 +158,9 @@ Utiliser un mécanisme Pull Payment et enregistrer les remboursements dans pendi
 Validation :
 
 - testDenialOfService() démontre le blocage par refus de remboursement.
-- testDenialOfServicePrevented() vérifie la solution avec Pull Payment.
-- testReentrancyAttack() démontre la réentrance sur le contrat vulnérable.
-- testReentrancyPrevented() vérifie la protection dans le contrat sécurisé.
-
-Limite :
-
-Le scénario est reproduit dans un environnement local de test. Il démontre une incohérence dans la comptabilisation du solde du contrat vulnérable.
+- testReentrancyAttack() démontre qu'un enchérisseur malveillant peut soumettre une nouvelle enchère pendant le remboursement externe et modifier l'état de l'enchère avant la fin de l'appel initial.
+- testDenialOfServicePrevented() vérifie que Pull Payment permet de continuer à enchérir même si un remboursement ne peut pas être reçu.
+- testReentrancyPrevented() vérifie que SecureRefundAuction efface le remboursement avant l'appel externe et bloque le retrait réentrant.
 
 ### 4.5 Locked Ether - VulnerableAuction
 
@@ -461,7 +457,6 @@ Le script DeployEtherShield.s.sol a été exécuté sur Anvil.
 - Les contrats Vulnerable sont volontairement exposés à certaines failles.
 - Les résultats Slither nécessitent une interprétation manuelle.
 - Le déploiement est réalisé sur un réseau local Anvil et non sur un réseau public.
-- Le scénario Reentrancy de VulnerableRefundAuction est reproduit par un test dédié qui met en évidence une incohérence dans la comptabilisation du solde du contrat.
 
 ## 8. Conclusion
 
