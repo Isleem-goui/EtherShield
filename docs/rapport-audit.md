@@ -14,7 +14,7 @@ L'objectif est d'identifier, reproduire et corriger des vulnérabilités dans de
 - Analyse statique : Slither
 - Langage : Solidity
 - Bibliothèque : OpenZeppelin
-- Compilateur utilisé : Solidity 0.8.37
+- Compilateur utilisé : Solidity 0.8.39
 
 ## 3. Résultats globaux
 
@@ -59,8 +59,19 @@ Le transfert est autorisé par une signature qui couvre le destinataire, le mont
 Finding à examiner manuellement. Il s'agit d'un candidat faux positif dans le contexte du mécanisme de signature, et non d'une vulnérabilité confirmée.
 
 Validation :
+Les tests vérifient le rejet des signatures expirées,
+des signatures rejouées et des destinataires nuls.
 
-Les tests vérifient le rejet des signatures expirées, des signatures rejouées et des destinataires nuls.
+Tests complémentaires :
+
+- testModifiedAmountRejected() : PASS.
+- testModifiedRecipientRejected() : PASS.
+- testUnauthorizedSignerRejected() : PASS.
+- testCrossContractReplayRejected() : PASS.
+- testCrossChainReplayRejected() : PASS.
+
+Ces résultats renforcent la validation du mécanisme
+d'autorisation par signature et de la séparation de domaine.
 
 ### 4.2 Arbitrary Send ETH / tx.origin
 
@@ -369,8 +380,9 @@ Description :
 Slither signale des contraintes de versions qui couvrent certaines versions historiques du compilateur associées à des bugs connus.
 
 Évaluation :
-
-La compilation observée du projet utilise Solidity 0.8.37. Les résultats du détecteur ne prouvent pas que le binaire actuel a été compilé avec une version vulnérable.
+La compilation observée du projet utilise Solidity 0.8.39.
+Les résultats du détecteur ne prouvent pas que le binaire
+actuel a été compilé avec une version vulnérable.
 
 Recommandation :
 
@@ -428,15 +440,113 @@ Certaines variables assignées au constructeur pourraient être déclarées immu
 
 Il s'agit d'une optimisation de stockage et de gas, pas d'une vulnérabilité de sécurité confirmée.
 
+### 4.15 Broken Access Control
+
+- Contrat vulnérable : VulnerableAccessControl
+- Contrat corrigé : SecureAccessControl
+- Sévérité : High
+
+Description :
+Un utilisateur non autorisé peut modifier les paramètres
+critiques du contrat.
+
+Cause :
+Absence de contrôle des permissions sur les fonctions
+setFee() et setTreasury().
+
+Impact :
+Modification non autorisée des frais et de l'adresse
+de trésorerie.
+
+Correction :
+Mettre en place un contrôle d'accès basé sur les rôles
+avec OpenZeppelin AccessControl.
+
+Validation :
+- testUnauthorizedCanChangeFee() : PASS.
+- testUnauthorizedCanChangeTreasury() : PASS.
+- testUnauthorizedCannotChangeFee() : PASS.
+- testUnauthorizedCannotChangeTreasury() : PASS.
+
+Résultat :
+Les modifications non autorisées sont bloquées dans
+le contrat corrigé.
+
+### 4.16 Signature Replay
+
+- Contrat vulnérable : VulnerableSignatureReplay
+- Contrat corrigé : SecureSignatureReplay
+- Sévérité : High
+
+Description :
+Une signature valide peut être réutilisée pour effectuer
+plusieurs retraits non autorisés.
+
+Cause :
+Absence de mécanisme empêchant la réutilisation
+des signatures.
+
+Impact :
+Risque de retraits multiples et de perte de fonds.
+
+Correction :
+Utiliser un nonce, une date d'expiration et une
+séparation de domaine conforme à EIP-712.
+
+Validation :
+- testSignatureReplay() : PASS.
+- testSignatureReplayBlocked() : PASS.
+- testExpiredSignatureRejected() : PASS.
+- testModifiedAmountRejected() : PASS.
+- testModifiedRecipientRejected() : PASS.
+- testUnauthorizedSignerRejected() : PASS.
+- testCrossContractReplayRejected() : PASS.
+- testCrossChainReplayRejected() : PASS.
+
+Résultat :
+Les signatures rejouées, expirées ou modifiées sont rejetées.
+Les signatures provenant d'un signataire non autorisé,
+d'un autre contrat ou d'une autre blockchain sont également rejetées.
+
+### 4.17 Front-running / MEV
+
+- Contrat vulnérable : VulnerableAuction
+- Contrat corrigé : SecureAuction
+- Sévérité : Medium
+
+Description :
+L'ordre des transactions peut influencer le résultat
+d'une enchère.
+
+Cause :
+Les informations des enchères sont exposées avant
+leur traitement définitif.
+
+Impact :
+Un participant peut obtenir un avantage injustifié
+en exploitant l'ordre des transactions.
+
+Correction :
+Mettre en place un mécanisme Commit-Reveal permettant
+de masquer les enchères pendant la phase d'engagement.
+
+Validation :
+- testFrontRunning() : PASS.
+- testCommitRevealProtection() : PASS.
+
+Résultat :
+Le mécanisme réduit le risque de manipulation
+dans le scénario testé.
+
 ## 5. Résultats des tests
 
-Les résultats Forge obtenus après les dernières modifications sont :
+Les résultats des tests automatisés Forge sont :
 
-- 14 test suites exécutées.
-- 29 tests réussis.
+- 14 suites de tests exécutées.
+- 34 tests réussis.
 - 0 test échoué.
 - 0 test ignoré.
-- Fuzz testing : 256 runs dans les tests concernés.
+- Fuzz testing : 256 runs.
 - Invariant testing : 256 runs et 128000 calls.
 - 0 revert dans le résumé de l'invariant.
 
@@ -462,9 +572,7 @@ Le script DeployEtherShield.s.sol a été exécuté sur Anvil.
 
 Le laboratoire EtherShield contient des contrats vulnérables et corrigés pour les six catégories prévues dans le cahier des charges.
 
-Les tests Forge obtenus après les dernières modifications montrent 29 tests réussis sans échec. Les tests incluent des scénarios d'exploitation, des vérifications des protections, du fuzz testing et de l'invariant testing.
-
-Le déploiement local a également été réalisé avec succès et le bytecode de 16 contrats a été vérifié.
+Les tests Forge communiqués montrent 34 tests réussis sans échec. Le déploiement local a également été réalisé avec succès et le bytecode de 16 contrats a été vérifié.
 
 L'analyse Slither a identifié 38 résultats. Ceux-ci ont été classés selon leur impact, leur confiance et leur contexte. Les résultats concernant les contrats vulnérables, les dépendances externes et les optimisations sont distingués.
 

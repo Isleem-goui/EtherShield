@@ -1,24 +1,26 @@
 # EtherShield - Documentation de Reproduction
 
-## 1. Prerequisites
+## 1. Prérequis
 
-- Ubuntu 24.04
+- Windows 10/11 ou Ubuntu 24.04
 - Git
-- Foundry
-- Anvil
-- Forge
-- Cast
+- Visual Studio Code
+- Terminal Bash
+- Foundry (Forge, Anvil, Cast)
 - Solidity
 - Slither
 - Python 3
 
-## 2. Recuperation du projet
+## 2. Récupération du projet
 
-git clone https://github.com/Isleem-goui/EtherShield.git
+```bash
+git clone --recurse-submodules https://github.com/Isleem-goui/EtherShield.git
 cd EtherShield
 git submodule update --init --recursive
+```
 
-Note: utiliser la derniere version du repository apres sa mise a jour.
+Le projet peut être exécuté sous Windows ou Linux
+depuis un terminal Bash.
 
 ## 3. Compilation
 
@@ -28,17 +30,21 @@ forge build
 Resultat observe:
 Compiler run successful.
 
-## 4. Tests automatises
+## 4. Tests automatisés
 
-Commande:
+Commande :
+
+```bash
 forge test -vv
+```
 
-Resultats observes:
-- 14 suites de tests
-- 27 tests reussis
-- 0 test echoue
-- Fuzz testing: 256 runs dans les tests concernes
-- Invariant testing: 128000 calls
+Résultats observés :
+
+- 14 suites de tests.
+- 34 tests réussis.
+- 0 test échoué.
+- Fuzz testing : 256 runs.
+- Invariant testing : 128000 calls.
 
 ## 5. Analyse statique
 
@@ -69,7 +75,7 @@ Garder ce terminal ouvert.
 
 Dans un deuxieme terminal:
 
-cd ~/EtherShield
+Se placer dans le répertoire du projet EtherShield.
 
 export PRIVATE_KEY="CLE_PRIVEE_DU_COMPTE_ANVIL"
 
